@@ -4,29 +4,58 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import questionary
 import yt_dlp
 
+from i18n import TEXTS
+
+language = questionary.select(
+    "Language / Idioma:",
+    choices=[
+        questionary.Choice("🇺🇸 English", value="en"),
+        questionary.Choice("🇧🇷 Português", value="pt"),
+    ],
+    instruction=" ",
+).ask()
+
+if not language:
+    exit(1)
+
+
+def text(key: str, **values: object) -> str:
+    return TEXTS[language][key].format(**values)
+
+
+def choose(message: str, options: dict[str, str]) -> str | None:
+    """Menu whose answer is a language-independent value, not the label shown."""
+    return questionary.select(
+        message,
+        choices=[
+            questionary.Choice(text(key), value=value)
+            for value, key in options.items()
+        ],
+        instruction=text("cli_arrows"),
+    ).ask()
+
+
 links_file = Path("links.txt")
 links: list[str] = []
 
 # 1. Check for links.txt or collect links interactively
 if links_file.exists():
-    print("📁 Found 'links.txt'. Reading links...")
+    print(text("cli_reading"))
     with open(links_file) as f:
         links = [
             line.strip() for line in f if line.strip() and not line.startswith("#")
         ]
 else:
-    print("⚠️ 'links.txt' not found. Enter links interactively.")
+    print(text("cli_missing"))
     while True:
-        link = questionary.text(
-            "Enter a YouTube video or playlist link, or press Enter to finish:"
-        ).ask()
+        link = questionary.text(text("cli_enter_link")).ask()
 
         if not link or not link.strip():
             break
         links.append(link.strip())
 
 if not links:
-    print("❌ No links provided. Exiting.")
+    print(text("cli_no_links"))
     exit(1)
 
 
@@ -74,13 +103,11 @@ for link in links:
         unique_links.append(normalized)
 
 if len(unique_links) != len(links):
-    print(f"ℹ️ Removed {len(links) - len(unique_links)} duplicate link(s).")
+    print(text("cli_duplicates", count=len(links) - len(unique_links)))
 links = unique_links
 
 # 2. Ask where files should be saved
-output_dir_input = questionary.text(
-    "Where should files be saved? (Press Enter to use the default 'downloads' directory):"
-).ask()
+output_dir_input = questionary.text(text("cli_output")).ask()
 
 # Set the directory (use 'downloads' when empty)
 if output_dir_input and output_dir_input.strip():
@@ -92,26 +119,21 @@ else:
 output_dir.mkdir(parents=True, exist_ok=True)
 
 # 3. Ask for the desired download format
-download_format = questionary.select(
-    "Choose the download format:",
-    choices=["Audio [M4A]", "Video [MP4]"],
-).ask()
+download_format = choose(
+    text("cli_format"), {"audio": "cli_audio", "video": "cli_video"}
+)
 
 if not download_format:
-    print("❌ No option selected. Exiting.")
+    print(text("cli_no_option"))
     exit(1)
 
-conflict_policy = questionary.select(
-    "What should happen when the video or file already exists?",
-    choices=[
-        "Continue downloads and skip existing files",
-        "Replace existing files",
-        "Ask individually",
-    ],
-).ask()
+conflict_policy = choose(
+    text("cli_conflict"),
+    {"continue": "cli_continue", "replace": "cli_replace", "ask": "cli_ask"},
+)
 
 if not conflict_policy:
-    print("❌ No option selected. Exiting.")
+    print(text("cli_no_option"))
     exit(1)
 
 # Dynamic options dictionary
@@ -126,7 +148,7 @@ if manual_cookies.exists():
 else:
     ydl_opts["cookiesfrombrowser"] = ("chrome",)
 
-if download_format == "Video [MP4]":
+if download_format == "video":
     ydl_opts.update(
         {
             "format": "bestvideo+bestaudio/best",
@@ -158,7 +180,7 @@ ydl_opts["outtmpl"] = {
 MAX_CONCURRENT_DOWNLOADS = 3
 archive_name = (
     ".yt-dlp-audio.txt"
-    if download_format == "Audio [M4A]"
+    if download_format == "audio"
     else ".yt-dlp-video.txt"
 )
 DOWNLOAD_ARCHIVE = output_dir / archive_name
@@ -211,7 +233,7 @@ def link_has_conflict(link: str) -> bool:
 
 
 def prepare_link_decisions() -> dict[str, str]:
-    if conflict_policy != "Ask individually":
+    if conflict_policy != "ask":
         return {}
 
     decisions: dict[str, str] = {}
@@ -219,43 +241,35 @@ def prepare_link_decisions() -> dict[str, str]:
         try:
             has_conflict = link_has_conflict(link)
         except Exception as error:
-            print(f"⚠️ Could not check {link}: {error}")
+            print(text("cli_check_failed", link=link, error=error))
             has_conflict = False
 
         if not has_conflict:
             decisions[link] = "continue"
             continue
 
-        decision = questionary.select(
-            f"Downloads already exist for this link:\n{link}",
-            choices=[
-                "Continue and skip existing files",
-                "Replace existing files",
-                "Skip this link",
-            ],
-        ).ask()
+        decision = choose(
+            text("cli_exists", link=link),
+            {
+                "continue": "cli_continue_link",
+                "replace": "cli_replace",
+                "skip": "cli_skip_link",
+            },
+        )
         if not decision:
-            print("❌ No option selected. Exiting.")
+            print(text("cli_no_option"))
             exit(1)
-        decisions[link] = {
-            "Continue and skip existing files": "continue",
-            "Replace existing files": "replace",
-            "Skip this link": "skip",
-        }[decision]
+        decisions[link] = decision
     return decisions
 
 
 def download_link(link: str) -> Exception | None:
-    print(f"\n🚀 Processing: {link}")
+    print(text("cli_processing", link=link))
     try:
-        default_decision = (
-            "replace"
-            if conflict_policy == "Replace existing files"
-            else "continue"
-        )
+        default_decision = "replace" if conflict_policy == "replace" else "continue"
         decision = link_decisions.get(link, default_decision)
         if decision == "skip":
-            print(f"⏭️ Skipped: {link}")
+            print(text("cli_skipped", link=link))
             return None
 
         download_opts = ydl_opts.copy()
@@ -269,7 +283,7 @@ def download_link(link: str) -> Exception | None:
             ydl.download([link])
         return None
     except Exception as e:
-        print(f"❌ Error downloading link {link}: {e}")
+        print(text("cli_link_error", link=link, error=e))
         return e
 
 
@@ -287,7 +301,7 @@ with ThreadPoolExecutor(max_workers=worker_count) as executor:
             errors.append((futures[future], error))
 
 if errors:
-    print(f"\n❌ {len(errors)} download(s) failed.")
+    print(text("cli_failed", count=len(errors)))
     exit(1)
 
-print("\n✨ All downloads completed!")
+print(text("cli_done"))
