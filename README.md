@@ -1,5 +1,7 @@
 # YouTube Downloader
 
+🇺🇸 English | [🇧🇷 Português](pt.md)
+
 A graphical interface for downloading individual YouTube videos and playlists
 with `yt-dlp`. The project includes a local desktop interface built with
 Tkinter/CustomTkinter and can be packaged as a single Windows executable.
@@ -8,6 +10,8 @@ Tkinter/CustomTkinter and can be packaged as a single Windows executable.
 
 - 🖥️ **Graphical interface**: Paste multiple links and track progress in a
 native Windows window.
+- 🌐 **Two languages**: Switch the interface between English and Portuguese
+with the flag buttons.
 - 📄 **Automatic link loading**: Imports links from `links.txt`, when present.
 - 📁 **Output directory**: Choose any directory through the interface.
 - 🎬 **Format selection**: Download videos as `.mp4` or audio directly as
