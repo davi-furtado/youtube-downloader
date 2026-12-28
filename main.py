@@ -170,9 +170,10 @@ else:  # Best audio quality without conversion
 
 # Directory and filename template using the dynamically selected directory
 ydl_opts["outtmpl"] = {
-    "default": (
-        f"{output_dir}\\%(playlist_title|.)s\\"
-        "%(playlist_index&{}. |)s%(title)s.%(ext)s"
+    "default": str(
+        output_dir
+        / "%(playlist_title|.)s"
+        / "%(playlist_index&{}. |)s%(title)s.%(ext)s"
     ),
     "pl_thumbnail": "",
 }
