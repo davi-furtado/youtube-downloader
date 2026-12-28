@@ -99,7 +99,7 @@ uv run interface.py
 ```
 
 Os links também podem ser fornecidos ao script antigo `main.py`, que funciona
-no terminal, apenas em inglês:
+no terminal e pergunta o idioma ao iniciar:
 
 ```powershell
 uv run main.py

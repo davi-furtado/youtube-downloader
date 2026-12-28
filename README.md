@@ -97,7 +97,8 @@ https://www.youtube.com/playlist?list=EXAMPLE2
 uv run interface.py
 ```
 
-Links can also be provided to the legacy `main.py` script:
+Links can also be provided to the legacy `main.py` script, which asks for the
+language when it starts:
 
 ```powershell
 uv run main.py
