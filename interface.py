@@ -10,6 +10,9 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import customtkinter as ctk
 import yt_dlp
 
+from flags import draw_brazil, draw_usa, flag_button
+from i18n import TEXTS
+
 
 def app_directory() -> Path:
     return Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
@@ -78,15 +81,34 @@ class DownloaderApp(ctk.CTk):
         self.grid_rowconfigure(6, weight=1)
 
         self.stop_requested = threading.Event()
-        self.events: queue.Queue[tuple[str, str]] = queue.Queue()
+        self.events: queue.Queue[tuple[str, object]] = queue.Queue()
+        self.language = "en"
+        self.busy = False
+        self.status_message: tuple[str, dict[str, object]] = ("ready", {})
+        self.translated: list[tuple[object, str]] = []
 
+        header = ctk.CTkFrame(self, fg_color="transparent")
+        header.grid(row=0, column=0, padx=24, pady=(20, 12), sticky="ew")
+        header.grid_columnconfigure(0, weight=1)
         ctk.CTkLabel(
-            self,
+            header,
             text="YouTube Downloader",
             font=ctk.CTkFont(size=24, weight="bold"),
-        ).grid(row=0, column=0, padx=24, pady=(20, 12), sticky="w")
+        ).grid(row=0, column=0, sticky="w")
 
-        ctk.CTkLabel(self, text="Links (one per line):").grid(
+        scale = ctk.ScalingTracker.get_widget_scaling(header)
+        background = header._apply_appearance_mode(self.cget("fg_color"))
+        self.flag_buttons = {}
+        for column, (language, draw) in enumerate(
+            (("pt", draw_brazil), ("en", draw_usa)), start=1
+        ):
+            button = flag_button(
+                header, draw, scale, background, lambda code=language: self.set_language(code)
+            )
+            button.grid(row=0, column=column, padx=(8, 0))
+            self.flag_buttons[language] = button
+
+        self.translatable(ctk.CTkLabel(self), "links").grid(
             row=1, column=0, padx=24, sticky="w"
         )
         mono_font = ctk.CTkFont(family="Consolas", size=13)
@@ -97,35 +119,32 @@ class DownloaderApp(ctk.CTk):
         options.grid(row=3, column=0, padx=24, pady=(0, 14), sticky="ew")
         options.grid_columnconfigure(1, weight=1)
 
-        ctk.CTkLabel(options, text="Format").grid(row=0, column=0, padx=12, pady=10, sticky="w")
-        self.format_var = ctk.StringVar(value="Video MP4")
-        ctk.CTkSegmentedButton(
-            options,
-            values=["Video MP4", "Audio M4A"],
-            variable=self.format_var,
-        ).grid(row=0, column=1, padx=12, pady=10, sticky="ew")
+        self.translatable(ctk.CTkLabel(options), "format").grid(
+            row=0, column=0, padx=12, pady=10, sticky="w"
+        )
+        self.format_var = ctk.StringVar()
+        self.format_button = ctk.CTkSegmentedButton(options, variable=self.format_var)
+        self.format_button.grid(row=0, column=1, padx=12, pady=10, sticky="ew")
 
-        ctk.CTkLabel(options, text="Existing files").grid(
+        self.translatable(ctk.CTkLabel(options), "existing_files").grid(
             row=1, column=0, padx=12, pady=(0, 10), sticky="w"
         )
-        self.conflict_var = ctk.StringVar(value="Continue and skip")
-        ctk.CTkSegmentedButton(
-            options,
-            values=["Continue and skip", "Replace"],
-            variable=self.conflict_var,
-        ).grid(row=1, column=1, padx=12, pady=(0, 10), sticky="ew")
+        self.conflict_var = ctk.StringVar()
+        self.conflict_button = ctk.CTkSegmentedButton(options, variable=self.conflict_var)
+        self.conflict_button.grid(row=1, column=1, padx=12, pady=(0, 10), sticky="ew")
 
         destination = ctk.CTkFrame(self)
         destination.grid(row=4, column=0, padx=24, pady=(0, 14), sticky="ew")
         destination.grid_columnconfigure(1, weight=1)
 
-        ctk.CTkLabel(destination, text="Save to").grid(row=0, column=0, padx=12, pady=10)
+        self.translatable(ctk.CTkLabel(destination), "save_to").grid(row=0, column=0, padx=12, pady=10)
         default_output = Path.home() / "Downloads" / "YouTube Downloader"
         self.output_var = ctk.StringVar(value=str(default_output))
         ctk.CTkEntry(destination, textvariable=self.output_var).grid(
             row=0, column=1, padx=(0, 8), pady=10, sticky="ew"
         )
-        ctk.CTkButton(destination, text="Choose", width=90, command=self.choose_directory).grid(
+        choose_button = ctk.CTkButton(destination, width=90, command=self.choose_directory)
+        self.translatable(choose_button, "choose").grid(
             row=0, column=2, padx=(0, 12), pady=10
         )
 
@@ -135,7 +154,6 @@ class DownloaderApp(ctk.CTk):
 
         self.download_button = ctk.CTkButton(
             actions,
-            text="Start downloads",
             height=42,
             command=self.start_download,
         )
@@ -145,15 +163,58 @@ class DownloaderApp(ctk.CTk):
         self.progress.grid(row=6, column=0, padx=24, pady=(0, 6), sticky="ew")
         self.progress.set(0)
 
-        self.status = ctk.CTkLabel(self, text="Ready", anchor="w")
+        self.status = ctk.CTkLabel(self, anchor="w")
         self.status.grid(row=7, column=0, padx=24, pady=(0, 6), sticky="ew")
 
         self.log_box = ctk.CTkTextbox(self, height=170)
         self.log_box.grid(row=8, column=0, padx=24, pady=(0, 20), sticky="nsew")
         self.log_box.configure(state="disabled")
 
+        self.set_language(self.language)
         self.load_links_file()
         self.poll_events()
+
+    def text(self, key: str, **values: object) -> str:
+        return TEXTS[self.language][key].format(**values)
+
+    def translatable(self, widget, key: str):
+        self.translated.append((widget, key))
+        return widget
+
+    def selected_key(self, variable: ctk.StringVar, keys: tuple[str, str]) -> str:
+        """Which option of a segmented button is selected, in any language."""
+        current = variable.get()
+        return next((key for key in keys if self.text(key) == current), keys[0])
+
+    def set_language(self, language: str) -> None:
+        choices = (
+            (self.format_button, self.format_var, ("video", "audio")),
+            (self.conflict_button, self.conflict_var, ("skip", "replace")),
+        )
+        selected = [self.selected_key(variable, keys) for _, variable, keys in choices]
+
+        self.language = language
+
+        for (button, variable, keys), key in zip(choices, selected):
+            button.configure(values=[self.text(option) for option in keys])
+            variable.set(self.text(key))
+        for widget, key in self.translated:
+            widget.configure(text=self.text(key))
+        self.set_busy(self.busy)
+        self.show_status()
+        for code, button in self.flag_buttons.items():
+            button.set_selected(code == language)
+
+    def show_status(self) -> None:
+        key, values = self.status_message
+        self.status.configure(text=self.text(key, **values))
+
+    def log(self, key: str, **values: object) -> None:
+        """Queue a translated log line; safe to call from worker threads."""
+        self.events.put(("log", (key, values)))
+
+    def set_status(self, key: str, **values: object) -> None:
+        self.events.put(("status", (key, values)))
 
     def choose_directory(self) -> None:
         selected = filedialog.askdirectory(initialdir=self.output_var.get())
@@ -183,9 +244,13 @@ class DownloaderApp(ctk.CTk):
             while True:
                 event, value = self.events.get_nowait()
                 if event == "log":
+                    key, values = value
+                    self.append_log(self.text(key, **values))
+                elif event == "raw_log":
                     self.append_log(value)
                 elif event == "status":
-                    self.status.configure(text=value)
+                    self.status_message = value
+                    self.show_status()
                 elif event == "progress":
                     self.progress.set(float(value))
         except queue.Empty:
@@ -193,9 +258,10 @@ class DownloaderApp(ctk.CTk):
         self.after(100, self.poll_events)
 
     def set_busy(self, busy: bool) -> None:
+        self.busy = busy
         self.download_button.configure(
             state="disabled" if busy else "normal",
-            text="Downloads in progress..." if busy else "Start downloads",
+            text=self.text("busy" if busy else "start"),
         )
 
     def start_download(self) -> None:
@@ -213,7 +279,7 @@ class DownloaderApp(ctk.CTk):
                 unique_links.append(normalized)
 
         if not unique_links:
-            self.append_log("Enter at least one link.")
+            self.append_log(self.text("no_links"))
             return
 
         output_dir = Path(self.output_var.get().strip()).expanduser()
@@ -223,7 +289,7 @@ class DownloaderApp(ctk.CTk):
         try:
             output_dir.mkdir(parents=True, exist_ok=True)
         except OSError as error:
-            self.append_log(f"Could not create the output directory: {error}")
+            self.append_log(self.text("directory_error", error=error))
             return
 
         self.stop_requested.clear()
@@ -235,14 +301,18 @@ class DownloaderApp(ctk.CTk):
 
         threading.Thread(
             target=self.run_downloads,
-            args=(unique_links, output_dir),
+            args=(
+                unique_links,
+                output_dir,
+                self.selected_key(self.format_var, ("video", "audio")) == "audio",
+                self.selected_key(self.conflict_var, ("skip", "replace")) == "replace",
+            ),
             daemon=True,
         ).start()
 
-    def run_downloads(self, links: list[str], output_dir: Path) -> None:
-        is_audio = self.format_var.get() == "Audio M4A"
-        replace = self.conflict_var.get() == "Replace"
-
+    def run_downloads(
+        self, links: list[str], output_dir: Path, is_audio: bool, replace: bool
+    ) -> None:
         cookies_file = app_directory() / "cookies.txt"
         if not cookies_file.exists():
             cookies_file = Path.cwd() / "cookies.txt"
@@ -296,13 +366,15 @@ class DownloaderApp(ctk.CTk):
                 self_send(message)
 
             def warning(self, message: str) -> None:
-                self_send(f"Warning: {message}")
+                app.log("warning", message=message)
 
             def error(self, message: str) -> None:
-                self_send(f"Error: {message}")
+                app.log("error", message=message)
+
+        app = self
 
         def self_send(message: str) -> None:
-            self.events.put(("log", message))
+            self.events.put(("raw_log", message))
 
         ydl_opts["logger"] = GuiLogger()
         ydl_opts["progress_hooks"] = [self.progress_hook]
@@ -314,7 +386,7 @@ class DownloaderApp(ctk.CTk):
         def download(link: str) -> str | None:
             if self.stop_requested.is_set():
                 return None
-            self.events.put(("log", f"\nProcessing: {link}"))
+            self.log("processing", link=link)
             try:
                 with yt_dlp.YoutubeDL(params=ydl_opts.copy()) as ydl:
                     ydl.download([link])
@@ -322,7 +394,7 @@ class DownloaderApp(ctk.CTk):
             except Exception as error:
                 return f"{link}: {error}"
 
-        self.events.put(("status", f"Downloading {len(links)} item(s)..."))
+        self.set_status("downloading_items", count=len(links))
 
         with ThreadPoolExecutor(max_workers=worker_count) as executor:
             futures = {executor.submit(download, link): link for link in links}
@@ -331,16 +403,16 @@ class DownloaderApp(ctk.CTk):
                 completed += 1
                 if error:
                     errors.append(error)
-                    self.events.put(("log", f"Failed: {error}"))
+                    self.log("failed", error=error)
                 self.events.put(("progress", str(completed / len(links))))
-                self.events.put(("status", f"Completed: {completed}/{len(links)}"))
+                self.set_status("completed", completed=completed, total=len(links))
 
         if errors:
-            self.events.put(("status", f"{len(errors)} download(s) failed"))
-            self.events.put(("log", "Check the errors above and try again."))
+            self.set_status("failed_count", count=len(errors))
+            self.log("check_errors")
         else:
-            self.events.put(("status", "All downloads completed"))
-            self.events.put(("log", "Downloads completed successfully."))
+            self.set_status("all_completed")
+            self.log("success")
 
         self.after(0, lambda: self.set_busy(False))
 
@@ -350,9 +422,9 @@ class DownloaderApp(ctk.CTk):
             filename = data.get("filename")
             downloaded = data.get("_percent_str")
             if filename and downloaded:
-                self.events.put(("status", f"Downloading {Path(str(filename)).name}: {downloaded}"))
+                self.set_status("downloading_file", name=Path(str(filename)).name, percent=downloaded)
         elif status == "finished":
-            self.events.put(("log", "Download complete; finalizing file..."))
+            self.log("finalizing")
 
 
 if __name__ == "__main__":
