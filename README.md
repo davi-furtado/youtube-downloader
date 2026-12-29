@@ -178,6 +178,7 @@ youtube-downloader/
 │   └── capa.webp
 ├── .dockerignore
 ├── .editorconfig
+├── .gitattributes
 ├── .gitignore
 ├── .python-version
 ├── Dockerfile    # Docker image
