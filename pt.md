@@ -9,7 +9,7 @@ _Programa para baixar vídeos e playlists do YouTube em MP4 ou M4A._
 ![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green?style=for-the-badge)](LICENSE)
 
-🇧🇷 Português | [🇺🇸 English](README.md)
+[🇺🇸 English](README.md) | 🇧🇷 Português
 
 </div>
 
