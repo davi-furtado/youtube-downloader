@@ -1,35 +1,52 @@
+<div align="center">
+
 # YouTube Downloader
 
+_Desktop app to download YouTube videos and playlists as MP4 or M4A._
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![yt-dlp](https://img.shields.io/badge/yt--dlp-FF0000?style=for-the-badge&logo=youtube&logoColor=white)
+![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white)
+[![License MIT](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
+
 🇺🇸 English | [🇧🇷 Português](pt.md)
+
+</div>
+
+## About
 
 A graphical interface for downloading individual YouTube videos and playlists
 with `yt-dlp`. The project includes a local desktop interface built with
 Tkinter/CustomTkinter and can be packaged as a single Windows executable.
 
-## 🚀 Features
+![Program window, with the links, the format options and the button to start the downloads](docs/capa.webp)
 
-- 🖥️ **Graphical interface**: Paste multiple links and track progress in a
+## Features
+
+- **Graphical interface**: Paste multiple links and track progress in a
 native Windows window.
-- 🌐 **Two languages**: Switch the interface between English and Portuguese
+- **Two languages**: Switch the interface between English and Portuguese
 with the flag buttons.
-- 📄 **Automatic link loading**: Imports links from `links.txt`, when present.
-- 📁 **Output directory**: Choose any directory through the interface.
-- 🎬 **Format selection**: Download videos as `.mp4` or audio directly as
+- **Automatic link loading**: Imports links from `links.txt`, when present.
+- **Output directory**: Choose any directory through the interface.
+- **Format selection**: Download videos as `.mp4` or audio directly as
 `.m4a`.
-- 🖼️ **Audio Cover Art**: Embeds the video's thumbnail as the M4A cover.
-- 🗂️ **Automatic Playlist Organization**: Saves playlists into dedicated
+- **Audio Cover Art**: Embeds the video's thumbnail as the M4A cover.
+- **Automatic Playlist Organization**: Saves playlists into dedicated
 subfolders named after the playlist with track numbering.
-- ⚡ **Concurrent downloads**: Processes up to three links simultaneously.
-- 📦 **Standalone executable**: Can be distributed as a single `.exe` with
+- **Concurrent downloads**: Processes up to three links simultaneously.
+- **Standalone executable**: Can be distributed as a single `.exe` with
 FFmpeg included.
 
-## 🛠️ Prerequisites
+## Installation
 
-### 1. Python 3.15+
+### Prerequisites
+
+#### 1. Python 3.15+
 
 Make sure you have Python installed on your system.
 
-### 2. FFmpeg (Required)
+#### 2. FFmpeg (Required)
 
 `yt-dlp` requires **FFmpeg** to merge high-quality video and audio streams and
 to embed thumbnails in audio files. Audio downloads use M4A directly and do not
@@ -53,7 +70,7 @@ cookie database.
   brew install ffmpeg
   ```
 
-## 📦 Installation
+### Steps
 
 1. Clone or download this repository:
 
@@ -62,13 +79,13 @@ git clone https://github.com/davi-furtado/youtube-downloader.git
 cd youtube-downloader
 ```
 
-1. Install the required Python dependencies:
+2. Install the required Python dependencies:
 
 ```bash
 uv sync
 ```
 
-## 🖥️ Usage
+## Usage
 
 ### Graphical interface
 
@@ -91,7 +108,7 @@ https://www.youtube.com/watch?v=EXAMPLE1
 https://www.youtube.com/playlist?list=EXAMPLE2
 ```
 
-1. Run the interface:
+3. Run the interface:
 
 ```powershell
 uv run interface.py
@@ -103,17 +120,6 @@ language when it starts:
 ```powershell
 uv run main.py
 ```
-
-## Packaging the executable
-
-On Windows, run:
-
-```powershell
-uv run pyinstaller --noconsole --onefile --clean --collect-all customtkinter --add-binary "C:\path\to\ffmpeg.exe;." interface.py
-```
-
-The generated executable is placed at `dist\interface.exe`. The `build\` and
-`dist\` directories are listed in `.gitignore`.
 
 ### Authentication Cookies
 
@@ -127,7 +133,7 @@ running the downloader.
 If a video cannot be downloaded, `yt-dlp` reports the error and continues with
 the next video.
 
-## 📂 Output File Structure
+### Output File Structure
 
 Downloaded files will be organized as follows:
 
@@ -138,7 +144,37 @@ Downloaded files will be organized as follows:
 
 Audio files use the `.m4a` format and include the video's thumbnail as cover art.
 
-## 📜 License
+## Development
 
-This project is licensed under the _MIT License_. See the [LICENSE](LICENSE)
-file for details.
+### Packaging the executable
+
+On Windows, run:
+
+```powershell
+uv run pyinstaller --noconsole --onefile --clean --collect-all customtkinter --add-binary "C:\path\to\ffmpeg.exe;." interface.py
+```
+
+The generated executable is placed at `dist\interface.exe`. The `build\` and
+`dist\` directories are listed in `.gitignore`.
+
+## Release history
+
+There are no published releases yet. Every change is in the [commit history](https://github.com/davi-furtado/youtube-downloader/commits/main).
+
+## Contributing
+
+Found a bug or have an idea? Open an [issue](https://github.com/davi-furtado/youtube-downloader/issues). To send a change:
+
+1. [Fork](https://github.com/davi-furtado/youtube-downloader/fork) the repository.
+2. Create a branch: `git checkout -b my-change`.
+3. Commit your change: `git commit -m "Describe the change"`.
+4. Push the branch: `git push origin my-change`.
+5. Open a pull request.
+
+## Authors
+
+- [Davi Reis Furtado](https://github.com/davi-furtado)
+
+## License
+
+Distributed under the MIT license. See the [LICENSE](LICENSE) file.
