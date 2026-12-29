@@ -168,6 +168,30 @@ uv run pyinstaller --noconsole --onefile --clean --collect-all customtkinter --a
 The generated executable is placed at `dist\interface.exe`. The `build\` and
 `dist\` directories are listed in `.gitignore`.
 
+### Structure
+
+Generated with [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n`); the comments were added by hand:
+
+```text
+youtube-downloader/
+├── docs/
+│   └── capa.webp
+├── .dockerignore
+├── .editorconfig
+├── .gitignore
+├── .python-version
+├── Dockerfile    # Docker image
+├── flags.py      # flags drawn for the language choice
+├── i18n.py       # texts in Portuguese and English
+├── interface.py  # graphical interface
+├── LICENSE
+├── main.py       # download from the terminal
+├── pt.md         # this README in Portuguese
+├── pyproject.toml
+├── README.md
+└── uv.lock
+```
+
 ## Release history
 
 There are no published releases yet. Every change is in the [commit history](https://github.com/davi-furtado/youtube-downloader/commits/main).
