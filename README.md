@@ -85,6 +85,17 @@ cd youtube-downloader
 uv sync
 ```
 
+### With Docker
+
+Instead of the steps above, with [Docker](https://docs.docker.com/get-started/get-docker/) installed, run this in the project folder:
+
+```bash
+docker build -t youtube-downloader .
+docker run --rm -it -v "${PWD}/downloads:/app/downloads" youtube-downloader
+```
+
+Only the terminal version runs in Docker, and the image already has FFmpeg. Accept the default output folder so the files land in `downloads`. To use `links.txt` or `cookies.txt`, create the file first and add `-v "${PWD}/links.txt:/app/links.txt"` or `-v "${PWD}/cookies.txt:/app/cookies.txt"`.
+
 ## Usage
 
 ### Graphical interface
