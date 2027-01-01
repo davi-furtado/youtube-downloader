@@ -4,10 +4,9 @@
 
 _Desktop app to download YouTube videos and playlists as MP4 or M4A._
 
-<img src="docs/icons/python.svg" width="48" height="48" alt="Python" title="Python" />
-<img src="docs/icons/yt-dlp.svg" width="48" height="48" alt="yt-dlp" title="yt-dlp" />
-<img src="docs/icons/ffmpeg.svg" width="48" height="48" alt="FFmpeg" title="FFmpeg" />
-
+![Python](docs/icons/python.svg)
+![yt-dlp](docs/icons/yt-dlp.svg)
+![FFmpeg](docs/icons/ffmpeg.svg)
 [![License MIT](docs/icons/license-mit.svg)](LICENSE)
 
 🇺🇸 English | [🇧🇷 Português](pt.md)
