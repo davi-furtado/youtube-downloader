@@ -4,10 +4,11 @@
 
 _Desktop app to download YouTube videos and playlists as MP4 or M4A._
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![yt-dlp](https://img.shields.io/badge/yt--dlp-FF0000?style=for-the-badge&logo=youtube&logoColor=white)
-![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white)
-[![License MIT](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
+<img src="docs/icons/python.svg" width="48" height="48" alt="Python" title="Python" />
+<img src="docs/icons/yt-dlp.svg" width="48" height="48" alt="yt-dlp" title="yt-dlp" />
+<img src="docs/icons/ffmpeg.svg" width="48" height="48" alt="FFmpeg" title="FFmpeg" />
+
+[![License MIT](docs/icons/license-mit.svg)](LICENSE)
 
 🇺🇸 English | [🇧🇷 Português](pt.md)
 
@@ -170,11 +171,12 @@ The generated executable is placed at `dist\interface.exe`. The `build\` and
 
 ### Structure
 
-Generated with [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n`); the comments were added by hand:
+Generated with [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "docs/icons/*"`); the comments were added by hand:
 
 ```text
 youtube-downloader/
 ├── docs/
+│   ├── icons/    # images of this README and their links
 │   └── capa.webp
 ├── .dockerignore
 ├── .editorconfig
