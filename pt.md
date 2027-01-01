@@ -4,10 +4,9 @@
 
 _Programa para baixar vídeos e playlists do YouTube em MP4 ou M4A._
 
-<img src="docs/icons/python.svg" width="48" height="48" alt="Python" title="Python" />
-<img src="docs/icons/yt-dlp.svg" width="48" height="48" alt="yt-dlp" title="yt-dlp" />
-<img src="docs/icons/ffmpeg.svg" width="48" height="48" alt="FFmpeg" title="FFmpeg" />
-
+![Python](docs/icons/python.svg)
+![yt-dlp](docs/icons/yt-dlp.svg)
+![FFmpeg](docs/icons/ffmpeg.svg)
 [![Licença MIT](docs/icons/licenca-mit.svg)](LICENSE)
 
 [🇺🇸 English](README.md) | 🇧🇷 Português
