@@ -4,10 +4,11 @@
 
 _Programa para baixar vídeos e playlists do YouTube em MP4 ou M4A._
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![yt-dlp](https://img.shields.io/badge/yt--dlp-FF0000?style=for-the-badge&logo=youtube&logoColor=white)
-![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white)
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green?style=for-the-badge)](LICENSE)
+<img src="docs/icons/python.svg" width="48" height="48" alt="Python" title="Python" />
+<img src="docs/icons/yt-dlp.svg" width="48" height="48" alt="yt-dlp" title="yt-dlp" />
+<img src="docs/icons/ffmpeg.svg" width="48" height="48" alt="FFmpeg" title="FFmpeg" />
+
+[![Licença MIT](docs/icons/licenca-mit.svg)](LICENSE)
 
 [🇺🇸 English](README.md) | 🇧🇷 Português
 
@@ -172,11 +173,12 @@ estão listadas no `.gitignore`.
 
 ### Estrutura
 
-Gerada com o [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n`); os comentários foram acrescentados à mão:
+Gerada com o [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "docs/icons/*"`); os comentários foram acrescentados à mão:
 
 ```text
 youtube-downloader/
 ├── docs/
+│   ├── icons/    # imagens deste README e os links delas
 │   └── capa.webp
 ├── .dockerignore
 ├── .editorconfig
